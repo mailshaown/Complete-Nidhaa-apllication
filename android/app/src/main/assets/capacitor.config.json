@@ -2,6 +2,9 @@
 	"appId": "app.nidhaa.prayer",
 	"appName": "Nidhaa",
 	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
 	"android": {
 		"backgroundColor": "#093129",
 		"allowMixedContent": false,

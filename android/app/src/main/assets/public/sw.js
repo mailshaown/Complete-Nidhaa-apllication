@@ -90,7 +90,7 @@ define(['./workbox-3944e9ad'], (function (workbox) { 'use strict';
     "revision": "47937ea1f41791336bdddb8e828b8c94"
   }, {
     "url": "index.html",
-    "revision": "a0f8ed5021094c7231e5869125502774"
+    "revision": "52e1638e53d5ca1f63841d80641c4914"
   }, {
     "url": "favicon.ico",
     "revision": "dbf91bb6a0592f51403ad64f78136b31"
@@ -122,19 +122,19 @@ define(['./workbox-3944e9ad'], (function (workbox) { 'use strict';
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
   }, {
-    "url": "assets/web-CBZA-gM6.js",
+    "url": "assets/web-BNvYg5uS.js",
     "revision": null
   }, {
-    "url": "assets/web-BljdTlCD.js",
+    "url": "assets/web-B9G1WHW2.js",
     "revision": null
   }, {
     "url": "assets/nidhaa_app_icon_1796625259060-RkytRdT_.jpg",
     "revision": null
   }, {
-    "url": "assets/index-DOil0z5h.js",
+    "url": "assets/index-CykAb500.css",
     "revision": null
   }, {
-    "url": "assets/index-ByHauvXS.css",
+    "url": "assets/index-Cvgjf83o.js",
     "revision": null
   }, {
     "url": "assets/aistudio/IMG_7977_03c283e5.png",
@@ -155,8 +155,14 @@ define(['./workbox-3944e9ad'], (function (workbox) { 'use strict';
     "url": "pwa-maskable-512x512.png",
     "revision": "3efbcea098977236c8e0a05d4bff7c96"
   }, {
+    "url": "robots.txt",
+    "revision": "c705e80aec228cdbe7a3b7fd28e1ef08"
+  }, {
+    "url": "sitemap.xml",
+    "revision": "b96a2170092f52a9217b94654f9fbe21"
+  }, {
     "url": "manifest.webmanifest",
-    "revision": "a3bd09698f00977e2723fb2007e78496"
+    "revision": "5da9cabf9431a7138998f6aa3bf9b8f1"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));

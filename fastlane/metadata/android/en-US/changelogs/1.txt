@@ -1,0 +1,6 @@
+Welcome to Nidhaa 1.0.0 — your ad-free Muslim prayer companion.
+• Accurate daily Salah times with a 360° solar-lunar dial & live countdown
+• 7 authentic Adhan recitations, custom audio upload & per-prayer alert modes
+• Live device-sensor Qibla compass with haptic alignment
+• Daily Salah tracker & unified Hijri-Gregorian calendar
+• Full English, Bangla & Arabic support with localized numerals

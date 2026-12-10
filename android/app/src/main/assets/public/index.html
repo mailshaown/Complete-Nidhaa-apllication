@@ -4,69 +4,124 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#093129" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="rating" content="general" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Nidhaa: Muslim Prayer &amp; Adhan — Salah Times, Qibla &amp; Tracker</title>
+
+    <!-- Primary SEO Title & Meta Description (Optimal 30-60 / 120-160 char lengths) -->
+    <title>Nidhaa: Muslim Prayer Times, Adhan &amp; Qibla</title>
     <meta
       name="description"
-      content="Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass &amp; Salah tracker. Follow today's Hijri date and 360° solar-lunar prayer cycle with Nidhaa."
+      content="Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa."
     />
     <meta
       name="keywords"
-      content="Nidhaa,Muslim prayer times,Adhan,Salah times,Qibla compass,Hijri calendar,nida,azan,namaz,fajr,alarm,reminder,widget,deen"
+      content="Nidhaa,Muslim prayer times,Adhan,Azan,Salah times,Namaz,Qibla compass,Qibla finder,Hijri calendar,Islamic calendar,Fajr alarm,prayer reminder,Salah tracker,Ramadan,Jumuah,Deen,ad-free Muslim app"
     />
     <meta name="application-name" content="Nidhaa" />
     <meta name="apple-mobile-web-app-title" content="Nidhaa" />
+    <meta name="author" content="Nidhaa" />
+
+    <!-- Google Play / Android App Links Discovery -->
+    <meta property="al:android:app_name" content="Nidhaa: Prayer Times &amp; Adhan" />
+    <meta property="al:android:package" content="app.nidhaa.prayer" />
+    <meta property="al:android:url" content="app.nidhaa.prayer://open" />
+    <meta name="google-play-app" content="app-id=app.nidhaa.prayer" />
 
     <!-- Nidhaa Android & iOS App Icons -->
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <!-- OpenGraph Social Card -->
+    <!-- OpenGraph Social Share Card -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nidhaa" />
-    <meta property="og:title" content="Nidhaa: Muslim Prayer &amp; Adhan" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="bn_BD" />
+    <meta property="og:locale:alternate" content="ar_SA" />
+    <meta property="og:title" content="Nidhaa: Muslim Prayer Times, Adhan &amp; Qibla" />
     <meta
       property="og:description"
-      content="Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass &amp; Salah tracker."
+      content="Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa."
     />
     <meta property="og:image" content="/nidhaa-app-icon.jpg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta
+      property="og:image:alt"
+      content="Nidhaa emerald crescent and minaret app icon for Muslim prayer times and Adhan"
+    />
 
-    <!-- Twitter / X Social Card -->
+    <!-- Twitter / X Card & Google Play App Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Nidhaa: Muslim Prayer &amp; Adhan" />
+    <meta name="twitter:title" content="Nidhaa: Muslim Prayer Times, Adhan &amp; Qibla" />
     <meta
       name="twitter:description"
-      content="Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass &amp; Salah tracker."
+      content="Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa."
     />
     <meta name="twitter:image" content="/nidhaa-app-icon.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Nidhaa emerald crescent and minaret app icon for Muslim prayer times and Adhan"
+    />
+    <meta name="twitter:app:name:googleplay" content="Nidhaa: Prayer Times &amp; Adhan" />
+    <meta name="twitter:app:id:googleplay" content="app.nidhaa.prayer" />
 
-    <!-- Schema.org Structured Data (JSON-LD) -->
+    <!-- Schema.org Structured Data (JSON-LD for Google Search & Play Store Rich Results) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Nidhaa: Muslim Prayer & Adhan",
-        "alternateName": "Nidhaa",
-        "applicationCategory": "LifestyleApplication",
-        "operatingSystem": "All",
-        "description": "Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass & Salah tracker with Hijri calendar and 360-degree solar-lunar daily view.",
-        "keywords": "nida,azan,namaz,fajr,alarm,reminder,widget,deen,salah times,qibla compass,hijri calendar",
-        "featureList": [
-          "360-degree solar-lunar daily prayer cycle",
-          "Live prayer countdown clock with solar and lunar phases",
-          "Gentle Adhan audio and browser notifications",
-          "Interactive Qibla direction compass with solar cross-check",
-          "Hijri calendar with Gregorian date converter and upcoming Islamic observances",
-          "Automatic time-of-day dawn, daylight, dusk, and night theming"
-        ],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "MobileApplication",
+            "name": "Nidhaa: Prayer Times & Adhan",
+            "alternateName": ["Nidhaa", "Nidhaa Salah", "نداء", "নিদা"],
+            "applicationCategory": "LifestyleApplication",
+            "applicationSubCategory": "Religion & Spirituality",
+            "operatingSystem": "Android 7.0 and up",
+            "softwareVersion": "1.0.0",
+            "inLanguage": ["en", "bn", "ar"],
+            "isAccessibleForFree": true,
+            "installUrl": "https://play.google.com/store/apps/details?id=app.nidhaa.prayer",
+            "description": "Ad-free Muslim prayer times, authentic Adhan notifications, live Qibla compass, daily Salah tracker, and Hijri calendar in English, Bangla, and Arabic.",
+            "keywords": "Muslim prayer times, Adhan, Azan, Salah times, Namaz, Qibla compass, Hijri calendar, Fajr alarm, Salah tracker, ad-free Islamic app",
+            "featureList": [
+              "Accurate GPS and city-based daily Salah times (ISNA, MWL, Umm al-Qura, Karachi, Egyptian, Moonsighting, and more)",
+              "360-degree solar-lunar daily prayer dial with live countdown",
+              "7 authentic Adhan recitations plus custom audio upload and per-prayer alert controls",
+              "Live magnetic Qibla direction compass with haptic alignment feedback",
+              "Daily Salah tracker with streaks and monthly prayer logs",
+              "Unified Hijri and Gregorian calendar with Islamic observances and date converter",
+              "Full English, Bangla (বাংলা), and Arabic (العربية) localization with native numerals",
+              "100% ad-free, offline-capable, and privacy-first with on-device storage"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Nidhaa: Muslim Prayer Times, Adhan & Qibla",
+            "alternateName": "Nidhaa",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": ["en", "bn", "ar"],
+            "isAccessibleForFree": true,
+            "description": "Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        ]
       }
     </script>
 
@@ -77,8 +132,8 @@
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Arabic:wght@500;600;700&family=Noto+Sans+Bengali:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-DOil0z5h.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-ByHauvXS.css">
+    <script type="module" crossorigin src="/assets/index-Cvgjf83o.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CykAb500.css">
   <link rel="manifest" href="/manifest.webmanifest"></head>
   <body class="bg-[#FAFBF9] text-[#111916] antialiased selection:bg-[#0B5244]/20 selection:text-[#0B5244] dark:bg-[#0A0F0E] dark:text-[#F2F6F4] dark:selection:bg-[#4AD0B4]/25 dark:selection:text-[#F2F6F4]">
     <div id="root"></div>

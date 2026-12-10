@@ -1,6 +1,6 @@
 {
   "name": "Nidhaa",
-  "description": "Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass & Salah tracker.",
+  "description": "Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa.",
   "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

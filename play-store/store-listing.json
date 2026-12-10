@@ -1,0 +1,88 @@
+{
+  "appId": "app.nidhaa.prayer",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "defaultLocale": "en-US",
+  "playConsole": {
+    "appOrGame": "App",
+    "category": "Lifestyle",
+    "tags": [
+      "Prayer",
+      "Islamic",
+      "Calendar",
+      "Compass",
+      "Lifestyle"
+    ],
+    "freeOrPaid": "Free",
+    "containsAds": false,
+    "inAppPurchases": false,
+    "contentRating": "Everyone",
+    "targetAgeGroup": "All ages",
+    "contactEmail": "support@nidhaa.app",
+    "privacyPolicyFile": "play-store/PRIVACY_POLICY.md",
+    "dataSafetyFile": "play-store/DATA_SAFETY.md"
+  },
+  "graphics": {
+    "appIcon512": "play-store/ic_playstore_512.png",
+    "featureGraphic1024x500": "play-store/feature-graphic-1024x500.png"
+  },
+  "seoKeywords": {
+    "en-US": [
+      "Muslim prayer times",
+      "Adhan app",
+      "Azan alarm",
+      "Salah times",
+      "Namaz time",
+      "Qibla compass",
+      "Qibla direction finder",
+      "Hijri calendar",
+      "Islamic calendar",
+      "Salah tracker",
+      "Fajr alarm",
+      "ad-free prayer app",
+      "offline prayer times",
+      "Jumuah reminder"
+    ],
+    "bn-BD": [
+      "নামাজের সময়সূচি",
+      "আজান অ্যাপ",
+      "কিবলা কম্পাস",
+      "হিজরি ক্যালেন্ডার",
+      "নামাজ ট্র্যাকার",
+      "ফজর আজান",
+      "বিজ্ঞাপনমুক্ত ইসলামিক অ্যাপ",
+      "অফলাইন নামাজের সময়"
+    ],
+    "ar": [
+      "مواقيت الصلاة",
+      "تطبيق الأذان",
+      "بوصلة القبلة",
+      "اتجاه القبلة",
+      "التقويم الهجري",
+      "متتبع الصلاة",
+      "أوقات الصلاة بدون إعلانات",
+      "صلاة الفجر",
+      "أذان مكة"
+    ]
+  },
+  "listings": {
+    "en-US": {
+      "title": "Nidhaa: Prayer Times & Adhan",
+      "shortDescription": "Ad-free Muslim prayer times, authentic Adhan, Qibla compass & Hijri calendar.",
+      "fullDescriptionPath": "fastlane/metadata/android/en-US/full_description.txt",
+      "changelogPath": "fastlane/metadata/android/en-US/changelogs/1.txt"
+    },
+    "bn-BD": {
+      "title": "নিদা: নামাজের সময় ও আজান",
+      "shortDescription": "বিজ্ঞাপনমুক্ত নামাজের সঠিক সময়, আজান, কিবলা কম্পাস ও হিজরি ক্যালেন্ডার।",
+      "fullDescriptionPath": "fastlane/metadata/android/bn-BD/full_description.txt",
+      "changelogPath": "fastlane/metadata/android/bn-BD/changelogs/1.txt"
+    },
+    "ar": {
+      "title": "نداء: أوقات الصلاة والأذان",
+      "shortDescription": "مواقيت الصلاة بدقة، أذان أصيل، بوصلة القبلة، متتبع الصلاة والتقويم الهجري.",
+      "fullDescriptionPath": "fastlane/metadata/android/ar/full_description.txt",
+      "changelogPath": "fastlane/metadata/android/ar/changelogs/1.txt"
+    }
+  }
+}

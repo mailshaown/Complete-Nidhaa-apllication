@@ -18,13 +18,17 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'robots.txt',
+          'sitemap.xml',
         ],
         manifest: {
           id: '/',
-          name: 'Nidhaa: Muslim Prayer & Adhan',
+          name: 'Nidhaa: Muslim Prayer Times, Adhan & Qibla',
           short_name: 'Nidhaa',
           description:
-            'Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass & Salah tracker.',
+            'Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa.',
+          lang: 'en',
+          dir: 'ltr',
           theme_color: '#093129',
           background_color: '#093129',
           display: 'standalone',
@@ -32,6 +36,14 @@ export default defineConfig(() => {
           start_url: '/',
           scope: '/',
           categories: ['lifestyle', 'utilities'],
+          prefer_related_applications: false,
+          related_applications: [
+            {
+              platform: 'play',
+              id: 'app.nidhaa.prayer',
+              url: 'https://play.google.com/store/apps/details?id=app.nidhaa.prayer',
+            },
+          ],
           icons: [
             {
               src: '/pwa-192x192.png',
@@ -144,8 +156,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -158,8 +169,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -167,9 +178,14 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      sourcemap: false,
+      target: 'es2020',
+      chunkSizeWarningLimit: 750,
+    },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

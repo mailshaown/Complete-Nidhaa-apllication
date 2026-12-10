@@ -1,0 +1,37 @@
+Nidhaa is a serene, 100% ad-free Muslim prayer times, Adhan, Qibla compass, Salah tracker, and Hijri calendar app crafted for calm, distraction-free daily worship.
+
+Designed around a clean glass aesthetic with automatic Dawn, Daylight, Dusk, and Night theming, Nidhaa brings together everything you need to keep your five daily prayers on time—without ads, subscriptions, or data tracking.
+
+ACCURATE MUSLIM PRAYER TIMES & 360° SOLAR-LUNAR DIAL
+• Precise Fajr, Sunrise, Dhuhr, Jumu'ah, Asr, Maghrib, and Isha timings calculated directly on your device
+• Interactive 360° solar-lunar daily orbit dial with a live countdown to the next Salah
+• Instant high-accuracy GPS location detection plus worldwide city search
+• Full calculation method support: ISNA, Muslim World League (MWL), Umm al-Qura (Makkah), University of Islamic Sciences (Karachi), Egyptian General Authority, Moonsighting Committee, Dubai, Kuwait, Qatar, Singapore, and Turkey
+• Standard (Shafi'i / Maliki / Hanbali) and Hanafi Asr juristic settings, high-latitude rules, custom Jumu'ah masjid time, and ±15-minute manual adjustments
+
+AUTHENTIC ADHAN & PRAYER ALERTS
+• Choose from 7 authentic Adhan recitations, a gentle mosque chime, or upload your own Adhan audio file
+• Customize per-prayer alert modes (Full Adhan, Gentle Chime, or Silent) for each of the five daily prayers and Sunrise
+• Configurable pre-prayer reminder lead times (On Time, 5, 10, or 15 minutes before Salah) and dedicated volume control
+
+LIVE QIBLA DIRECTION COMPASS
+• Real-time magnetic compass powered by your device sensors pointing directly toward the Kaaba in Makkah
+• Gentle haptic feedback when aligned with the exact Qibla bearing
+• Works offline anywhere in the world
+
+DAILY SALAH TRACKER
+• Log each daily prayer as Prayed on Time, Prayed in Jama'ah, or Prayed Late
+• Build consistency with daily completion summaries, streaks, and an interactive monthly reflection calendar
+
+UNIFIED HIJRI & GREGORIAN CALENDAR
+• View Islamic Hijri dates side by side with the Gregorian calendar
+• Adjust Hijri date offset (-2 to +2 days) to match local moon sighting
+• Track upcoming Islamic observances including Ramadan, Laylat al-Qadr, Eid al-Fitr, Arafah, Eid al-Adha, Islamic New Year, and Ashura
+• Inspect prayer schedules or open your Salah log for any date with a single tap
+
+MULTILINGUAL WITH NATIVE NUMERALS
+• Complete interface and localized numerals in English, Bangla (বাংলা), and Arabic (العربية) with full right-to-left (RTL) layout support
+
+PRIVATE, OFFLINE-READY & 100% AD-FREE
+• Zero advertisements, zero analytics trackers, and zero account requirements
+• All prayer times, Qibla bearings, and Salah logs are computed and stored locally on your device

@@ -126,7 +126,7 @@ export default function App() {
 }
 
 function NidhaaApp() {
-  const { t, formatTime, prayerName } = useLanguage();
+  const { lang, t, formatTime, prayerName } = useLanguage();
   const [activeTab, setActiveTab] = useState<NavTab>(getInitialTabFromUrl);
   const [now, setNow] = useState<Date>(() => new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
@@ -186,8 +186,39 @@ function NidhaaApp() {
 
   const triggeredAlertsRef = useRef<Set<string>>(new Set());
 
-  // Set dynamic canonical and OpenGraph URL for SEO
+  // Keep canonical, OpenGraph, and localized SEO tags synchronized
   useEffect(() => {
+    const seoByLang = {
+      en: {
+        title: 'Nidhaa: Muslim Prayer Times, Adhan & Qibla',
+        description:
+          'Track accurate Muslim prayer times, listen to authentic Adhan calls, find Qibla direction, and follow the Hijri calendar ad-free with Nidhaa.',
+      },
+      bn: {
+        title: 'নিদা: নামাজের সময়সূচি, আজান ও কিবলা কম্পাস',
+        description:
+          'বিজ্ঞাপনমুক্ত নামাজের সঠিক সময়, ৭টি অরিজিনাল আজান, লাইভ কিবলা কম্পাস, নামাজ ট্র্যাকার ও হিজরি ক্যালেন্ডার — নিদা অ্যাপ।',
+      },
+      ar: {
+        title: 'نداء: مواقيت الصلاة، الأذان وبوصلة القبلة',
+        description:
+          'مواقيت الصلاة بدقة، ٧ أصوات أذان أصيلة، بوصلة القبلة المباشرة، متتبع الصلاة والتقويم الهجري بدون إعلانات مع نداء.',
+      },
+    } as const;
+
+    const seo = seoByLang[lang];
+    document.title = seo.title;
+
+    const setMeta = (selector: string, attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.querySelector<HTMLMetaElement>(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.content = value;
+    };
+
     const currentUrl = window.location.origin + window.location.pathname;
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -197,14 +228,13 @@ function NidhaaApp() {
     }
     canonical.href = currentUrl;
 
-    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (!ogUrl) {
-      ogUrl = document.createElement('meta');
-      ogUrl.setAttribute('property', 'og:url');
-      document.head.appendChild(ogUrl);
-    }
-    ogUrl.content = currentUrl;
-  }, []);
+    setMeta('meta[name="description"]', 'name', 'description', seo.description);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', seo.title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', seo.description);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', currentUrl);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description);
+  }, [lang, activeTab]);
 
   // Persist user preferences
   useEffect(() => {
