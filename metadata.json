@@ -1,0 +1,6 @@
+{
+  "name": "Nidhaa",
+  "description": "Ad-free Muslim prayer times, gentle Adhan reminders, Qibla compass & Salah tracker.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,23 @@
+{
+  "appId": "app.nidhaa.prayer",
+  "appName": "Nidhaa",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#093129",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#093129",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#093129"
+    }
+  }
+}
