@@ -4,6 +4,8 @@ import {
   DayPrayerSchedule,
   PrayerKey,
   PrayerSettings,
+  computeDaySchedule,
+  computeSolarPosition,
 } from '../lib/prayer';
 import { gregorianToHijri } from '../lib/hijri';
 import {
@@ -66,6 +68,7 @@ export function PrayerTimesView({
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
+    setLiveSky(null);
 
     const loadSky = async () => {
       const result = await fetchLiveSkyCondition(lat, lng, controller.signal);
@@ -83,16 +86,53 @@ export function PrayerTimesView({
     };
   }, [lat, lng]);
 
+  const dateKey = toLocalDateKey(selectedDate);
+  const todayKey = toLocalDateKey(today);
+  const isViewingToday = dateKey === todayKey;
+
+  // Determine selected location's local day/night phase using existing astronomical solar altitude
+  const localSkyPhase: DayPhase = useMemo(() => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return dayPhase;
+    const alt = computeSolarPosition(lat, lng, now).altitude;
+    if (alt < -0.833) {
+      return dayPhase === 'dusk' || dayPhase === 'dawn' ? dayPhase : 'night';
+    }
+    return dayPhase === 'dawn' ? 'dawn' : 'day';
+  }, [lat, lng, now, dayPhase]);
+
   const skyCondition = useMemo(() => {
-    const base = liveSky ?? getFallbackSkyCondition(dayPhase);
+    const base = liveSky ?? getFallbackSkyCondition(localSkyPhase);
     return {
       ...base,
-      label: skyConditionLabel(base.cover, dayPhase),
+      label: skyConditionLabel(base.cover, localSkyPhase),
     };
-  }, [liveSky, dayPhase, skyConditionLabel]);
+  }, [liveSky, localSkyPhase, skyConditionLabel]);
 
-  const dateKey = toLocalDateKey(selectedDate);
-  const isViewingToday = dateKey === toLocalDateKey(today);
+  // Exact previous prayer timestamp for the clockwise countdown ring (uses yesterday's Isha before Fajr; never guesses)
+  const yesterdayIshaTime = useMemo(() => {
+    if (!isViewingToday) return null;
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12, 0, 0);
+    const ySchedule = computeDaySchedule(lat, lng, yesterday, settings, now);
+    return ySchedule.entries.find((e) => e.key === 'isha')?.time ?? null;
+    // Only recompute when location, calendar day, or calculation settings change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isViewingToday, lat, lng, todayKey, settings]);
+
+  const previousPrayerTime = useMemo<Date | null>(() => {
+    if (!isViewingToday) return null;
+    if (schedule.isNextTomorrow) {
+      return schedule.entries.find((e) => e.key === 'isha')?.time ?? null;
+    }
+    const nextIdx = schedule.entries.findIndex((e) => e.key === schedule.nextPrayer.key);
+    if (nextIdx > 0) {
+      return schedule.entries[nextIdx - 1].time;
+    }
+    if (nextIdx === 0) {
+      return yesterdayIshaTime;
+    }
+    return null;
+  }, [isViewingToday, schedule, yesterdayIshaTime]);
+
   const loggedCount = countCompletedForDay(dayLog);
 
   const hijriSelected = useMemo(
@@ -162,7 +202,10 @@ export function PrayerTimesView({
       >
         <DailyOrbitDial
           schedule={schedule}
+          previousPrayerTime={previousPrayerTime}
           now={now}
+          lat={lat}
+          lng={lng}
           timeFormat={settings.timeFormat}
           dayPhase={dayPhase}
           skyCondition={skyCondition}

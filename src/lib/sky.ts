@@ -1,10 +1,12 @@
 import { DayPhase } from '../components/DailyOrbitDial';
 
-export type SkyCover = 'clear' | 'partly-cloudy' | 'cloudy';
+export type SkyCover = 'clear' | 'partly-cloudy' | 'cloudy' | 'rain' | 'unknown';
 
 export interface SkyCondition {
   cover: SkyCover;
   cloudPercent: number | null;
+  weatherCode: number | null;
+  isFallback: boolean;
   label: string;
 }
 
@@ -17,33 +19,91 @@ interface CachedSky {
 const CACHE_TTL_MS = 15 * 60 * 1000;
 let skyCache: CachedSky | null = null;
 
-function classifySky(weatherCode: number, cloudCover: number): SkyCondition {
-  if (weatherCode >= 45 || cloudCover >= 75 || weatherCode === 3) {
+// WMO weather interpretation codes representing rain, drizzle, showers, or thunderstorms
+const RAIN_WEATHER_CODES = new Set([
+  51, 53, 55, 56, 57, // Drizzle & freezing drizzle
+  61, 63, 65, 66, 67, // Rain & freezing rain
+  80, 81, 82,         // Rain showers
+  95, 96, 99,         // Thunderstorm with rain/hail
+]);
+
+// WMO weather codes explicitly supported by clear / cloudy / partly-cloudy sky scenes
+const CLEAR_OR_CLOUD_WEATHER_CODES = new Set([0, 1, 2, 3]);
+
+export function classifySky(weatherCode: number, cloudCover: number): SkyCondition {
+  if (!Number.isFinite(weatherCode) || !Number.isFinite(cloudCover)) {
     return {
-      cover: 'cloudy',
-      cloudPercent: Math.round(cloudCover),
-      label: weatherCode >= 51 ? 'Overcast & Rain' : 'Cloudy Sky',
+      cover: 'unknown',
+      cloudPercent: null,
+      weatherCode: null,
+      isFallback: true,
+      label: 'Current Sky',
     };
   }
-  if (weatherCode === 2 || cloudCover >= 30) {
+
+  const roundedCloud = Math.max(0, Math.min(100, Math.round(cloudCover)));
+
+  if (RAIN_WEATHER_CODES.has(weatherCode)) {
+    return {
+      cover: 'rain',
+      cloudPercent: roundedCloud,
+      weatherCode,
+      isFallback: false,
+      label: 'Rain',
+    };
+  }
+
+  if (!CLEAR_OR_CLOUD_WEATHER_CODES.has(weatherCode)) {
+    // Unsupported condition (e.g. snow, fog, or unknown WMO code): keep safe fallback
+    return {
+      cover: 'unknown',
+      cloudPercent: roundedCloud,
+      weatherCode,
+      isFallback: true,
+      label: 'Current Sky',
+    };
+  }
+
+  if (weatherCode === 3 || roundedCloud >= 75) {
+    return {
+      cover: 'cloudy',
+      cloudPercent: roundedCloud,
+      weatherCode,
+      isFallback: false,
+      label: 'Cloudy Sky',
+    };
+  }
+
+  if (weatherCode === 2 || roundedCloud >= 30) {
     return {
       cover: 'partly-cloudy',
-      cloudPercent: Math.round(cloudCover),
+      cloudPercent: roundedCloud,
+      weatherCode,
+      isFallback: false,
       label: 'Partly Cloudy',
     };
   }
+
   return {
     cover: 'clear',
-    cloudPercent: Math.round(cloudCover),
+    cloudPercent: roundedCloud,
+    weatherCode,
+    isFallback: false,
     label: 'Clear Sky',
   };
 }
 
 export function getFallbackSkyCondition(dayPhase: DayPhase): SkyCondition {
-  if (dayPhase === 'dawn') return { cover: 'clear', cloudPercent: null, label: 'Dawn Sky' };
-  if (dayPhase === 'day') return { cover: 'clear', cloudPercent: null, label: 'Clear Daylight' };
-  if (dayPhase === 'dusk') return { cover: 'partly-cloudy', cloudPercent: null, label: 'Twilight Dusk' };
-  return { cover: 'clear', cloudPercent: null, label: 'Clear Night' };
+  if (dayPhase === 'dawn') {
+    return { cover: 'unknown', cloudPercent: null, weatherCode: null, isFallback: true, label: 'Dawn Sky' };
+  }
+  if (dayPhase === 'day') {
+    return { cover: 'unknown', cloudPercent: null, weatherCode: null, isFallback: true, label: 'Daylight' };
+  }
+  if (dayPhase === 'dusk') {
+    return { cover: 'unknown', cloudPercent: null, weatherCode: null, isFallback: true, label: 'Twilight Dusk' };
+  }
+  return { cover: 'unknown', cloudPercent: null, weatherCode: null, isFallback: true, label: 'Night Sky' };
 }
 
 export async function fetchLiveSkyCondition(

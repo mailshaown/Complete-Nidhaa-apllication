@@ -1,22 +1,66 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   DayPrayerSchedule,
   PrayerEntry,
   PrayerKey,
+  computeSolarPosition,
   formatCountdown,
 } from '../lib/prayer';
-import { SkyCondition, SkyCover } from '../lib/sky';
+import { SkyCondition } from '../lib/sky';
 import { useLanguage } from '../lib/i18n';
+import { useReducedMotion } from '../lib/useReducedMotion';
+import { SkySceneWidget } from './SkySceneWidget';
 
 export type DayPhase = 'dawn' | 'day' | 'dusk' | 'night';
 
+export interface CountdownRingState {
+  hasValidInterval: boolean;
+  progress: number;
+  angleDeg: number;
+}
+
+/**
+ * Computes clockwise progress (0..1, 0°..360° from 12 o'clock) strictly from
+ * the actual elapsed time between previousPrayerTime and nextPrayerTime.
+ * Returns hasValidInterval = false (neutral ring) whenever previousPrayerTime
+ * is unavailable or the interval is invalid, rather than guessing.
+ */
+export function computeCountdownProgress(
+  now: Date,
+  previousPrayerTime: Date | null | undefined,
+  nextPrayerTime: Date | null | undefined
+): CountdownRingState {
+  if (!previousPrayerTime || !nextPrayerTime) {
+    return { hasValidInterval: false, progress: 0, angleDeg: 0 };
+  }
+  const nowMs = now.getTime();
+  const prevMs = previousPrayerTime.getTime();
+  const nextMs = nextPrayerTime.getTime();
+  if (!Number.isFinite(nowMs) || !Number.isFinite(prevMs) || !Number.isFinite(nextMs)) {
+    return { hasValidInterval: false, progress: 0, angleDeg: 0 };
+  }
+  const span = nextMs - prevMs;
+  if (span <= 0 || nowMs < prevMs) {
+    return { hasValidInterval: false, progress: 0, angleDeg: 0 };
+  }
+  const progress = Math.max(0, Math.min(1, (nowMs - prevMs) / span));
+  return {
+    hasValidInterval: true,
+    progress,
+    angleDeg: progress * 360,
+  };
+}
+
 interface DailyOrbitDialProps {
   schedule: DayPrayerSchedule;
+  previousPrayerTime: Date | null;
   now: Date;
+  lat: number;
+  lng: number;
   timeFormat: '12h' | '24h';
   dayPhase: DayPhase;
   skyCondition: SkyCondition;
-  hijriDay: number;
+  hijriDay: number | null;
   lunarPhaseLabel: string;
   focusedPrayer: PrayerKey | null;
   onSelectPrayer: (key: PrayerKey | null) => void;
@@ -60,22 +104,6 @@ function describeClockwiseArc(
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-function buildMoonLitPath(r: number, hijriDay: number): string {
-  const phase = Math.max(0.05, Math.min(0.95, ((hijriDay - 1) % 29.53) / 29.53));
-  const isWaxing = phase <= 0.5;
-  const cosPhase = Math.cos(phase * 2 * Math.PI);
-  const rx = Math.abs(cosPhase) * r;
-
-  if (isWaxing) {
-    const innerSweep = phase < 0.25 ? 0 : 1;
-    return `M 0 ${-r} A ${r} ${r} 0 0 1 0 ${r} A ${rx.toFixed(2)} ${r} 0 0 ${innerSweep} 0 ${-r} Z`;
-  } else {
-    const innerSweep = phase < 0.75 ? 1 : 0;
-    return `M 0 ${-r} A ${r} ${r} 0 0 0 0 ${r} A ${rx.toFixed(2)} ${r} 0 0 ${innerSweep} 0 ${-r} Z`;
-  }
-}
-
-
 /**
  * Prevents adjacent outer prayer labels (e.g. Fajr & Sunrise or Maghrib & Isha)
  * from colliding at high latitudes while preserving exact orbital dot positions.
@@ -105,234 +133,12 @@ function spreadLabelAngles(items: { key: PrayerKey; angle: number }[], minGap = 
   return result;
 }
 
-function CurrentSkyIllustration({
-  dayPhase,
-  skyCover,
-  currentPrayer,
-  hijriDay,
-  lunarPhaseLabel,
-}: {
-  dayPhase: DayPhase;
-  skyCover: SkyCover;
-  currentPrayer: PrayerKey | null;
-  hijriDay: number;
-  lunarPhaseLabel: string;
-}) {
-  const isNight = dayPhase === 'night';
-  const isDawn = dayPhase === 'dawn';
-  const isDusk = dayPhase === 'dusk';
-
-  // Full overcast clouds (day / dawn / dusk)
-  if (!isNight && skyCover === 'cloudy') {
-    return (
-      <svg
-        viewBox="0 0 68 44"
-        className="w-16 h-10"
-        role="img"
-        aria-label={`Current sky: cloudy ${dayPhase}`}
-      >
-        {/* Subtle diffused sun glow behind clouds */}
-        <circle
-          cx="46"
-          cy="14"
-          r="8"
-          className={isDusk ? 'fill-[#E8916A]/65' : 'fill-[#E5B85B]/60'}
-        />
-        {/* Back cloud */}
-        <path
-          d="M27 25h25a8 8 0 0 0 1-15.9A11 11 0 0 0 32.5 11a7 7 0 0 0-5.5 14Z"
-          className="fill-[#B7C7C1] dark:fill-[#5E746C]"
-        />
-        {/* Front primary cloud */}
-        <path
-          d="M16 36h32a9.5 9.5 0 0 0 1.4-18.9A13.5 13.5 0 0 0 23.2 18a8.5 8.5 0 0 0-7.2 18Z"
-          className="fill-[#DDE6E3] dark:fill-[#9FB3AB] stroke-[#6F857D]/45 dark:stroke-[#C7D6D0]/30"
-          strokeWidth="1.2"
-        />
-      </svg>
-    );
-  }
-
-  // Partly cloudy daytime / dawn / dusk (Sun + Cloud)
-  if (!isNight && skyCover === 'partly-cloudy') {
-    const sunFill = isDusk ? 'fill-[#EB8664]' : isDawn ? 'fill-[#E59267]' : 'fill-[#E2A93B]';
-    const rayStroke = isDusk ? 'stroke-[#EB8664]' : isDawn ? 'stroke-[#E59267]' : 'stroke-[#E2A93B]';
-    return (
-      <svg
-        viewBox="0 0 68 44"
-        className="w-16 h-10"
-        role="img"
-        aria-label={`Current sky: partly cloudy ${dayPhase} with sun`}
-      >
-        <g className={rayStroke} strokeWidth="2.1" strokeLinecap="round">
-          {[0, 45, 90, 135, 225, 270, 315].map((deg) => {
-            const rad = (deg * Math.PI) / 180;
-            return (
-              <line
-                key={deg}
-                x1={42 + 11.5 * Math.cos(rad)}
-                y1={16 + 11.5 * Math.sin(rad)}
-                x2={42 + 15.2 * Math.cos(rad)}
-                y2={16 + 15.2 * Math.sin(rad)}
-              />
-            );
-          })}
-        </g>
-        <circle cx="42" cy="16" r="8.2" className={sunFill} />
-        <path
-          d="M15 36h28a8.5 8.5 0 0 0 1.2-16.9A12 12 0 0 0 21 20a7.5 7.5 0 0 0-6 16Z"
-          className="fill-[#EDF2F0] dark:fill-[#B5C6BF] stroke-[#7D918A]/45 dark:stroke-white/25"
-          strokeWidth="1.2"
-        />
-      </svg>
-    );
-  }
-
-  // Clear Dawn (Rising Sun over horizon)
-  if (isDawn) {
-    return (
-      <svg
-        viewBox="0 0 64 42"
-        className="w-15 h-10"
-        role="img"
-        aria-label="Current sky: clear dawn sunrise"
-      >
-        <path d="M18 31 A14 14 0 0 1 46 31 Z" className="fill-[#E89166]" />
-        <g className="stroke-[#E89166]" strokeWidth="2.2" strokeLinecap="round">
-          <line x1="32" y1="7" x2="32" y2="12" />
-          <line x1="16" y1="14" x2="20" y2="18" />
-          <line x1="48" y1="14" x2="44" y2="18" />
-        </g>
-        <line
-          x1="10"
-          y1="33"
-          x2="54"
-          y2="33"
-          className="stroke-[#53665F] dark:stroke-[#9BB2A8]"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  // Clear Dusk (Setting Sun + Twilight Crescent)
-  if (isDusk) {
-    return (
-      <svg
-        viewBox="0 0 64 42"
-        className="w-15 h-10"
-        role="img"
-        aria-label="Current sky: evening dusk sunset"
-      >
-        <path d="M19 31 A13 13 0 0 1 45 31 Z" className="fill-[#EB8664]" />
-        <path
-          d="M48 8.5A4.8 4.8 0 1 0 50.6 16.5 3.8 3.8 0 0 1 48 8.5Z"
-          className="fill-[#ECC978]"
-        />
-        <line
-          x1="10"
-          y1="33"
-          x2="54"
-          y2="33"
-          className="stroke-[#6D827A] dark:stroke-[#9EB5AA]"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  // Clear Daylight (Radiant Sun)
-  if (!isNight) {
-    const isAfternoon = currentPrayer === 'asr';
-    return (
-      <svg
-        viewBox="0 0 48 48"
-        className="w-11 h-11"
-        role="img"
-        aria-label={isAfternoon ? 'Current sky: clear afternoon sun' : 'Current sky: clear daylight sun'}
-      >
-        <g
-          className={isAfternoon ? 'stroke-[#D97C46]' : 'stroke-[#D99F32]'}
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        >
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-            const rad = (deg * Math.PI) / 180;
-            return (
-              <line
-                key={deg}
-                x1={24 + 14.5 * Math.cos(rad)}
-                y1={24 + 14.5 * Math.sin(rad)}
-                x2={24 + 19.5 * Math.cos(rad)}
-                y2={24 + 19.5 * Math.sin(rad)}
-              />
-            );
-          })}
-        </g>
-        <circle
-          cx="24"
-          cy="24"
-          r="10"
-          className={isAfternoon ? 'fill-[#D97C46]' : 'fill-[#E2A93B]'}
-        />
-      </svg>
-    );
-  }
-
-  // Night Sky (True-phase Hijri Moon, with or without night clouds)
-  const r = 12;
-  const litPath = buildMoonLitPath(r, hijriDay);
-  const isFullMoon = hijriDay >= 13 && hijriDay <= 15;
-  const hasNightCloud = skyCover !== 'clear';
-
-  return (
-    <svg
-      viewBox="0 0 68 44"
-      className="w-16 h-10"
-      role="img"
-      aria-label={`Current sky: ${hasNightCloud ? 'cloudy night' : 'clear night'}, ${lunarPhaseLabel}`}
-    >
-      {!hasNightCloud && (
-        <>
-          <circle cx="14" cy="12" r="1.4" className="fill-[#8FA69C]" />
-          <circle cx="53" cy="14" r="1.3" className="fill-[#47C284]" />
-          <circle cx="49" cy="30" r="1.1" className="fill-[#ECC978]/85" />
-        </>
-      )}
-      <g transform={hasNightCloud ? 'translate(41, 17)' : 'translate(34, 21)'}>
-        <circle
-          cx="0"
-          cy="0"
-          r={r}
-          className="fill-[#14201B] stroke-[#6C887B]"
-          strokeWidth="1.4"
-        />
-        {isFullMoon ? (
-          <circle cx="0" cy="0" r={r - 0.4} className="fill-[#ECC978]" />
-        ) : (
-          <path d={litPath} className="fill-[#ECC978]" />
-        )}
-      </g>
-      {hasNightCloud && (
-        <path
-          d="M15 37h29a8 8 0 0 0 1-15.9A11 11 0 0 0 23.5 22a7.5 7.5 0 0 0-8.5 15Z"
-          className={
-            skyCover === 'cloudy'
-              ? 'fill-[#7E928B] dark:fill-[#637870] stroke-[#9BB2A8]/40'
-              : 'fill-[#95A8A1] dark:fill-[#4D615A] stroke-[#9BB2A8]/35'
-          }
-          strokeWidth="1.2"
-        />
-      )}
-    </svg>
-  );
-}
-
 export function DailyOrbitDial({
   schedule,
+  previousPrayerTime,
   now,
+  lat,
+  lng,
   timeFormat,
   dayPhase,
   skyCondition,
@@ -344,11 +150,15 @@ export function DailyOrbitDial({
   onResetToday,
 }: DailyOrbitDialProps) {
   const { t, formatDigits, formatTime, prayerName, prayerDesc } = useLanguage();
+  const reducedMotion = useReducedMotion();
+
   const cx = 280;
   const cy = 280;
   const orbitR = 196;
   const ringW = 16;
   const cocoonR = 146;
+  const countdownR = cocoonR + 5; // 151 — dedicated clockwise Next Prayer progress ring
+  const countdownCircumference = 2 * Math.PI * countdownR;
   const labelR = 240;
 
   const entryMap = useMemo(() => {
@@ -376,6 +186,14 @@ export function DailyOrbitDial({
     [schedule.entries, prayerAngles]
   );
 
+  // Selected location's true astronomical solar elevation (works across all timezones without extra APIs)
+  const sunAltitude = useMemo(() => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return computeSolarPosition(lat, lng, now).altitude;
+  }, [lat, lng, now]);
+
+  const isLocalNight = sunAltitude !== null ? sunAltitude < -0.833 : dayPhase === 'night' || dayPhase === 'dusk';
+
   const nowDeg = dateToOrbitDeg(now);
 
   // Arcs around the 360° daily sky
@@ -383,32 +201,41 @@ export function DailyOrbitDial({
   const daylightArc = describeClockwiseArc(cx, cy, orbitR, prayerAngles.sunrise, prayerAngles.maghrib);
   const duskArc = describeClockwiseArc(cx, cy, orbitR, prayerAngles.maghrib, prayerAngles.isha);
 
-  // Elapsed live arc from current prayer to now, plus subtle path to next prayer
-  const { elapsedArc, remainingArc, preciseProgress } = useMemo(() => {
+  // Actual elapsed progress for the Next Prayer countdown ring (starts at 12 o'clock, fills clockwise)
+  const countdownRing = useMemo(() => {
     if (!isViewingToday) {
-      return { elapsedArc: '', remainingArc: '', preciseProgress: 0 };
+      return { hasValidInterval: false, progress: 0, angleDeg: 0 };
     }
-    const nowMs = now.getTime();
-    const nextMs = schedule.nextPrayer.time.getTime();
-    const idx = schedule.entries.findIndex((e) => e.key === schedule.nextPrayer.key);
-    let prevDate: Date;
-    if (schedule.isNextTomorrow) {
-      prevDate = entryMap.isha.time;
-    } else if (idx > 0) {
-      prevDate = schedule.entries[idx - 1].time;
-    } else {
-      prevDate = new Date(entryMap.fajr.time.getTime() - 6 * 3600 * 1000);
+    return computeCountdownProgress(now, previousPrayerTime, schedule.nextPrayer.time);
+  }, [isViewingToday, now, previousPrayerTime, schedule.nextPrayer.time]);
+
+  // Suppress CSS transition on initial mount / app reopen and on prayer interval changes so progress
+  // appears immediately on reopen and resets cleanly to 12 o'clock on prayer transition without rewinding
+  const intervalKey = `${schedule.nextPrayer.key}-${schedule.nextPrayer.time.getTime()}-${previousPrayerTime?.getTime() ?? 'none'}`;
+  const prevIntervalKeyRef = useRef<string | null>(null);
+  const isNewOrInitialInterval = prevIntervalKeyRef.current !== intervalKey;
+
+  useEffect(() => {
+    prevIntervalKeyRef.current = intervalKey;
+  }, [intervalKey]);
+
+  const shouldAnimateRing = !reducedMotion && !isNewOrInitialInterval && countdownRing.hasValidInterval;
+
+  // Elapsed live arc on the outer 24h orbital track (only drawn when previous prayer time is known)
+  const { elapsedArc, remainingArc } = useMemo(() => {
+    if (!isViewingToday) {
+      return { elapsedArc: '', remainingArc: '' };
     }
-    const prevDeg = dateToOrbitDeg(prevDate);
     const nextDeg = dateToOrbitDeg(schedule.nextPrayer.time);
-    const span = Math.max(1000, nextMs - prevDate.getTime());
-    const frac = Math.max(0, Math.min(1, (nowMs - prevDate.getTime()) / span));
+    const prevDeg = previousPrayerTime ? dateToOrbitDeg(previousPrayerTime) : null;
     return {
-      elapsedArc: describeClockwiseArc(cx, cy, orbitR, prevDeg, nowDeg),
+      elapsedArc:
+        prevDeg !== null && countdownRing.hasValidInterval
+          ? describeClockwiseArc(cx, cy, orbitR, prevDeg, nowDeg)
+          : '',
       remainingArc: describeClockwiseArc(cx, cy, orbitR, nowDeg, nextDeg),
-      preciseProgress: Math.round(frac * 100),
     };
-  }, [isViewingToday, now, nowDeg, schedule, entryMap, cx, cy, orbitR]);
+  }, [isViewingToday, previousPrayerTime, countdownRing.hasValidInterval, nowDeg, schedule.nextPrayer.time, cx, cy, orbitR]);
 
   const nowPt = polarToCartesian(cx, cy, orbitR, nowDeg);
   const sunrisePt = polarToCartesian(cx, cy, orbitR - 14, prayerAngles.sunrise);
@@ -433,21 +260,29 @@ export function DailyOrbitDial({
     activeEntry.key === 'dhuhr' &&
     Math.abs(activeEntry.time.getTime() - schedule.astronomicalDhuhr.getTime()) >= 60_000;
 
+  const isJumuahCountdown = schedule.isFriday && !schedule.isNextTomorrow && schedule.nextPrayer.key === 'dhuhr';
+
   // Atmospheric radial cocoon sky fill matched to current sky & theme
   const cocoonSkyClass =
     dayPhase === 'dawn'
       ? 'from-[#FBF0E4] via-[#F9F6F0] to-[#F2EAE0] dark:from-[#211817] dark:via-[#111514] dark:to-[#080B0A]'
       : dayPhase === 'day'
-        ? skyCondition.cover === 'cloudy'
-          ? 'from-[#ECEFED] via-[#F5F7F6] to-[#E5EAE8] dark:from-[#1A2422] dark:via-[#111816] dark:to-[#0A100E]'
-          : 'from-[#EFF6F3] via-[#FAFBF9] to-[#F3F0E4] dark:from-[#122620] dark:via-[#0D1614] dark:to-[#080E0C]'
+        ? skyCondition.cover === 'rain'
+          ? 'from-[#E5ECEF] via-[#F1F5F6] to-[#DDE5E8] dark:from-[#162026] dark:via-[#0E161A] dark:to-[#080D10]'
+          : skyCondition.cover === 'cloudy'
+            ? 'from-[#ECEFED] via-[#F5F7F6] to-[#E5EAE8] dark:from-[#1A2422] dark:via-[#111816] dark:to-[#0A100E]'
+            : 'from-[#EFF6F3] via-[#FAFBF9] to-[#F3F0E4] dark:from-[#122620] dark:via-[#0D1614] dark:to-[#080E0C]'
         : dayPhase === 'dusk'
           ? 'from-[#281A18] via-[#12171B] to-[#080C0B]'
-          : skyCondition.cover === 'cloudy'
-            ? 'from-[#141D1B] via-[#0B1210] to-[#060908]'
-            : 'from-[#0E1E19] via-[#07100D] to-[#030605]';
+          : skyCondition.cover === 'rain'
+            ? 'from-[#131C23] via-[#0A1116] to-[#05080B]'
+            : skyCondition.cover === 'cloudy'
+              ? 'from-[#141D1B] via-[#0B1210] to-[#060908]'
+              : 'from-[#0E1E19] via-[#07100D] to-[#030605]';
 
   const isCocoonDarkOnly = dayPhase === 'dusk' || dayPhase === 'night';
+  const countdownDashOffset = countdownCircumference * (1 - countdownRing.progress);
+  const showActiveCountdownRing = isShowingLiveCountdown && countdownRing.hasValidInterval;
 
   return (
     <div dir="ltr" className="relative w-full max-w-[540px] sm:max-w-[580px] mx-auto select-none">
@@ -479,8 +314,13 @@ export function DailyOrbitDial({
           </linearGradient>
 
           <linearGradient id="nidhaaActiveProgress" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={schedule.isFriday && schedule.nextPrayer.key === 'dhuhr' ? '#E6B65C' : '#3AB782'} />
+            <stop offset="0%" stopColor={isJumuahCountdown ? '#E6B65C' : '#3AB782'} />
             <stop offset="100%" stopColor="#0F6E5C" />
+          </linearGradient>
+
+          <linearGradient id="nidhaaCountdownRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={isJumuahCountdown ? '#E6B65C' : '#47C284'} />
+            <stop offset="100%" stopColor={isJumuahCountdown ? '#B57B1F' : '#0B5244'} />
           </linearGradient>
 
           <filter id="celestialOrbGlow" x="-60%" y="-60%" width="220%" height="220%">
@@ -720,39 +560,112 @@ export function DailyOrbitDial({
           </g>
         )}
 
-        {/* Inner Cocoon Rim Circle */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={cocoonR + 2}
-          fill="none"
-          className="stroke-black/[0.08] dark:stroke-white/[0.1]"
-          strokeWidth="1.4"
-        />
+        {/* Next Prayer Countdown Circular Progress Ring (Starts at 12 o'clock, fills clockwise) */}
+        <g
+          data-countdown-ring={showActiveCountdownRing ? 'active' : 'neutral'}
+          data-countdown-progress={showActiveCountdownRing ? countdownRing.progress.toFixed(4) : 'neutral'}
+        >
+          {/* Neutral Base Track Ring (always rendered; stands cleanly alone when previous prayer time is unavailable) */}
+          <circle
+            cx={cx}
+            cy={cy}
+            r={countdownR}
+            fill="none"
+            className="stroke-black/[0.09] dark:stroke-white/[0.12]"
+            strokeWidth="4.5"
+          />
+
+          {/* Subtle 12 o'clock origin tick so the clockwise start reference is clear */}
+          <line
+            x1={cx}
+            y1={cy - countdownR - 4.5}
+            x2={cx}
+            y2={cy - countdownR + 2}
+            className="stroke-black/25 dark:stroke-white/30"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+
+          {/* Active Clockwise Progress Arc & Smooth Leading-Edge Marker */}
+          {showActiveCountdownRing && (
+            <>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={countdownR}
+                fill="none"
+                stroke="url(#nidhaaCountdownRingGrad)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeDasharray={countdownCircumference}
+                strokeDashoffset={countdownDashOffset}
+                transform={`rotate(-90 ${cx} ${cy})`}
+                style={{
+                  transition: shouldAnimateRing ? 'stroke-dashoffset 950ms linear' : 'none',
+                }}
+              />
+
+              {/* Leading-edge marker orbiting clockwise from 12 o'clock */}
+              <g
+                data-countdown-marker="true"
+                style={{
+                  transform: `rotate(${countdownRing.angleDeg}deg)`,
+                  transformOrigin: `${cx}px ${cy}px`,
+                  transition: shouldAnimateRing ? 'transform 950ms linear' : 'none',
+                }}
+              >
+                <g transform={`translate(${cx}, ${cy - countdownR})`}>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="8.5"
+                    className={`${
+                      isJumuahCountdown ? 'fill-[#E6B65C]/40' : 'fill-[#47C284]/40'
+                    } ${!reducedMotion ? 'nidhaa-marker-halo' : ''}`}
+                  />
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="4.2"
+                    className={
+                      isJumuahCountdown
+                        ? 'fill-[#FFF8E6] stroke-[#B57B1F] dark:stroke-[#E6B65C]'
+                        : 'fill-white stroke-[#0B5244] dark:stroke-[#47C284]'
+                    }
+                    strokeWidth="2.2"
+                  />
+                </g>
+              </g>
+            </>
+          )}
+        </g>
       </svg>
 
-      {/* Live Sky Center Cocoon: Atmospheric Sky Dome + Sun/Moon/Cloud + Live Counting Time */}
+      {/* Live Sky Center Cocoon: Realistic Animated Sky Window + Steady Live Counting Time */}
       <div
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
         aria-live="off"
       >
         <div
-          className={`w-[52.5%] h-[52.5%] rounded-full bg-radial ${cocoonSkyClass} border border-white/60 dark:border-white/[0.12] shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_12px_30px_-14px_rgba(11,82,68,0.16)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_14px_34px_-12px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center text-center px-5 sm:px-7 transition-colors duration-700`}
+          className={`w-[51.5%] h-[51.5%] rounded-full bg-radial ${cocoonSkyClass} border border-white/60 dark:border-white/[0.12] shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_12px_30px_-14px_rgba(11,82,68,0.16)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_14px_34px_-12px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center text-center px-5 sm:px-7 transition-colors duration-700`}
         >
-          {/* Current Sky Visual (Sun, Moon, or Cloud) */}
+          {/* Compact Realistic Animated Sky Widget */}
           <div className="flex flex-col items-center">
-            <CurrentSkyIllustration
+            <SkySceneWidget
+              skyCondition={skyCondition}
+              isLocalNight={isLocalNight}
+              sunAltitude={sunAltitude}
               dayPhase={dayPhase}
-              skyCover={skyCondition.cover}
               currentPrayer={schedule.currentPrayer}
               hijriDay={hijriDay}
               lunarPhaseLabel={lunarPhaseLabel}
+              reducedMotion={reducedMotion}
             />
             <span
-              className={`mt-0.5 text-[11px] sm:text-xs font-semibold tracking-wide ${
+              className={`mt-1 text-[11px] sm:text-xs font-semibold tracking-wide ${
                 isCocoonDarkOnly
-                  ? 'text-[#B5C6BF]'
-                  : 'text-[#4B5B54] dark:text-[#A9B9B2]'
+                  ? 'text-[#DCE6E2]'
+                  : 'text-[#394A43] dark:text-[#C5D4CE]'
               }`}
             >
               {skyCondition.label}
@@ -772,7 +685,7 @@ export function DailyOrbitDial({
                 {prayerName(activeEntry.key, schedule.isFriday && !schedule.isNextTomorrow)}
               </p>
 
-              {/* Prominent Live Counting Time */}
+              {/* Prominent Steady Live Counting Time */}
               <p
                 dir="ltr"
                 className={`mt-1 font-mono tabular-nums text-3xl sm:text-4xl font-bold tracking-tight leading-none ${
@@ -805,14 +718,6 @@ export function DailyOrbitDial({
                   <span dir="ltr">{formatTime(schedule.astronomicalDhuhr, timeFormat)}</span>
                 </p>
               )}
-
-              {/* Subtle Elapsed Time Bar */}
-              <div className="mt-2.5 w-24 h-1 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#0B5244] dark:bg-[#47C284] transition-all duration-1000"
-                  style={{ width: `${Math.max(4, preciseProgress)}%` }}
-                />
-              </div>
             </>
           ) : (
             <>

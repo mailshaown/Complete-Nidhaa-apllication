@@ -152,6 +152,117 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Lightweight GPU-composited animations for the Nidhaa Sky Widget & Countdown Marker */
+@keyframes nidhaa-cloud-drift-slow {
+  0%,
+  100% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+@keyframes nidhaa-cloud-drift-mid {
+  0%,
+  100% {
+    transform: translate3d(5px, 0, 0);
+  }
+  50% {
+    transform: translate3d(-6px, 0, 0);
+  }
+}
+
+@keyframes nidhaa-rain-drop {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-4px, 22px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes nidhaa-sun-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 0.98;
+  }
+}
+
+@keyframes nidhaa-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes nidhaa-marker-halo {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.62;
+  }
+}
+
+.nidhaa-cloud-slow {
+  animation: nidhaa-cloud-drift-slow 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nidhaa-cloud-mid {
+  animation: nidhaa-cloud-drift-mid 13s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nidhaa-rain-drop {
+  animation: nidhaa-rain-drop 1.05s linear infinite;
+  will-change: transform, opacity;
+}
+
+.nidhaa-rain-drop-slow {
+  animation: nidhaa-rain-drop 1.38s linear infinite;
+  will-change: transform, opacity;
+}
+
+.nidhaa-sun-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nidhaa-sun-breathe 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.nidhaa-star-twinkle {
+  animation: nidhaa-star-twinkle 4.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.nidhaa-marker-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nidhaa-marker-halo 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -160,5 +271,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .nidhaa-cloud-slow,
+  .nidhaa-cloud-mid,
+  .nidhaa-rain-drop,
+  .nidhaa-rain-drop-slow,
+  .nidhaa-sun-glow,
+  .nidhaa-star-twinkle,
+  .nidhaa-marker-halo {
+    animation: none !important;
+    will-change: auto;
   }
 }

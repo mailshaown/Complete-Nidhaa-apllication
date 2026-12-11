@@ -1223,23 +1223,44 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       phase: 'dawn' | 'day' | 'dusk' | 'night'
     ): string => {
       if (lang === 'bn') {
+        if (cover === 'rain') return phase === 'night' ? 'বৃষ্টিময় রাত' : 'বৃষ্টি';
         if (cover === 'cloudy') return phase === 'night' ? 'মেঘলা রাত' : 'মেঘলা আকাশ';
         if (cover === 'partly-cloudy') return 'আংশিক মেঘলা';
+        if (cover === 'unknown') {
+          if (phase === 'night') return 'রাতের আকাশ';
+          if (phase === 'dawn') return 'ভোরের আকাশ';
+          if (phase === 'dusk') return 'সন্ধ্যার আকাশ';
+          return 'দিনের আলো';
+        }
         if (phase === 'night') return 'পরিষ্কার রাত';
         if (phase === 'dawn') return 'পরিষ্কার ভোর';
         if (phase === 'dusk') return 'পরিষ্কার সন্ধ্যা';
         return 'পরিষ্কার আকাশ';
       }
       if (lang === 'ar') {
+        if (cover === 'rain') return phase === 'night' ? 'ليل ماطر' : 'ماطر';
         if (cover === 'cloudy') return phase === 'night' ? 'ليل غائم' : 'سماء غائمة';
         if (cover === 'partly-cloudy') return 'غائم جزئياً';
+        if (cover === 'unknown') {
+          if (phase === 'night') return 'سماء الليل';
+          if (phase === 'dawn') return 'سماء الفجر';
+          if (phase === 'dusk') return 'شفق المساء';
+          return 'ضوء النهار';
+        }
         if (phase === 'night') return 'ليل صافٍ';
         if (phase === 'dawn') return 'فجر صافٍ';
         if (phase === 'dusk') return 'مساء صافٍ';
         return 'سماء صافية';
       }
+      if (cover === 'rain') return phase === 'night' ? 'Rainy Night' : 'Rain';
       if (cover === 'cloudy') return phase === 'night' ? 'Cloudy Night' : 'Cloudy Sky';
       if (cover === 'partly-cloudy') return 'Partly Cloudy';
+      if (cover === 'unknown') {
+        if (phase === 'night') return 'Night Sky';
+        if (phase === 'dawn') return 'Dawn Sky';
+        if (phase === 'dusk') return 'Twilight Dusk';
+        return 'Daylight';
+      }
       if (phase === 'night') return 'Clear Night';
       if (phase === 'dawn') return 'Clear Dawn';
       if (phase === 'dusk') return 'Clear Dusk';
