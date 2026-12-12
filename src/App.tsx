@@ -33,6 +33,7 @@ import { QiblaCompassView } from './components/QiblaCompassView';
 import { UnifiedCalendarView } from './components/UnifiedCalendarView';
 import { AdhanSettingsView, NotificationConfig } from './components/AdhanSettingsView';
 import { ActiveLocation, LocationModal } from './components/LocationModal';
+import { WuduGuideModal } from './components/WuduGuideModal';
 import { OfflineToast } from './components/OfflineToast';
 import { registerAndroidBackButton, syncAndroidStatusBar } from './lib/androidNative';
 import { LanguageProvider, useLanguage } from './lib/i18n';
@@ -172,6 +173,7 @@ function NidhaaApp() {
   });
 
   const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [wuduGuideOpen, setWuduGuideOpen] = useState(false);
   const [permissionState, setPermissionState] = useState<NotificationPermission | 'unsupported'>(() =>
     getBrowserNotificationPermission()
   );
@@ -366,10 +368,14 @@ function NidhaaApp() {
     void syncAndroidStatusBar(statusBarColor, resolvedIsDark);
   }, [resolvedIsDark, themeMode, dayPhase]);
 
-  // Native Android & browser Back button integration (closes modal first, then returns to Prayer Times)
+  // Native Android & browser Back button integration (closes open modals first, then returns to Prayer Times)
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
-      const state = event.state as { tab?: NavTab; modal?: boolean } | null;
+      const state = event.state as { tab?: NavTab; modal?: boolean; wudu?: boolean } | null;
+      if (wuduGuideOpen && !state?.wudu) {
+        setWuduGuideOpen(false);
+        return;
+      }
       if (locationModalOpen && !state?.modal) {
         setLocationModalOpen(false);
         return;
@@ -383,6 +389,10 @@ function NidhaaApp() {
     window.addEventListener('popstate', handlePopState);
 
     const removeAndroidBack = registerAndroidBackButton(() => {
+      if (wuduGuideOpen) {
+        setWuduGuideOpen(false);
+        return true;
+      }
       if (locationModalOpen) {
         setLocationModalOpen(false);
         return true;
@@ -398,7 +408,7 @@ function NidhaaApp() {
       window.removeEventListener('popstate', handlePopState);
       removeAndroidBack();
     };
-  }, [locationModalOpen, activeTab]);
+  }, [wuduGuideOpen, locationModalOpen, activeTab]);
 
   const navigateTab = (nextTab: NavTab) => {
     if (nextTab === activeTab) return;
@@ -414,6 +424,15 @@ function NidhaaApp() {
     setLocationModalOpen(true);
     try {
       window.history.pushState({ tab: activeTab, modal: true }, '');
+    } catch {
+      // Ignore history restrictions
+    }
+  };
+
+  const openWuduGuide = () => {
+    setWuduGuideOpen(true);
+    try {
+      window.history.pushState({ tab: activeTab, wudu: true }, '');
     } catch {
       // Ignore history restrictions
     }
@@ -694,7 +713,7 @@ function NidhaaApp() {
       {/* Main Content Container */}
       <main
         id="main-content"
-        className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 pb-24 md:pb-14"
+        className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-14"
       >
         {activeTab === 'prayer' && (
           <PrayerTimesView
@@ -710,6 +729,7 @@ function NidhaaApp() {
             dayLog={prayerLog[toLocalDateKey(selectedDate)] ?? {}}
             onTogglePrayerLog={handleSetPrayerStatus}
             onOpenTracker={() => navigateTab('tracker')}
+            onOpenWuduGuide={openWuduGuide}
             onStepDate={handleStepDate}
             onResetToday={() => setSelectedDate(new Date())}
             onStopAdhan={handleStopAdhan}
@@ -810,6 +830,12 @@ function NidhaaApp() {
         activeLocation={location}
         onClose={() => setLocationModalOpen(false)}
         onSelectLocation={handleSelectLocation}
+      />
+
+      {/* Offline 7-Step Wudu Visual Guide */}
+      <WuduGuideModal
+        open={wuduGuideOpen}
+        onClose={() => setWuduGuideOpen(false)}
       />
     </div>
   );

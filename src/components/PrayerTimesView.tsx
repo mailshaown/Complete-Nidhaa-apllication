@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, CheckCheck, ChevronLeft, ChevronRight, Clock3, Square } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Droplet, Square } from 'lucide-react';
 import {
   DayPrayerSchedule,
   PrayerKey,
@@ -11,7 +11,6 @@ import { gregorianToHijri } from '../lib/hijri';
 import {
   DayPrayerLog,
   PrayerLogStatus,
-  TRACKED_PRAYERS,
   TrackedPrayerKey,
   countCompletedForDay,
   toLocalDateKey,
@@ -23,6 +22,7 @@ import {
 } from '../lib/sky';
 import { DailyOrbitDial, DayPhase } from './DailyOrbitDial';
 import { useLanguage } from '../lib/i18n';
+import { WUDU_GUIDE_COPY } from '../data/wuduSteps';
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
 
@@ -39,6 +39,7 @@ interface PrayerTimesViewProps {
   dayLog: DayPrayerLog;
   onTogglePrayerLog: (dateKey: string, prayer: TrackedPrayerKey, nextStatus: PrayerLogStatus | null) => void;
   onOpenTracker: () => void;
+  onOpenWuduGuide: () => void;
   onStepDate: (deltaDays: number) => void;
   onResetToday: () => void;
   onStopAdhan: () => void;
@@ -55,13 +56,14 @@ export function PrayerTimesView({
   isAdhanPlaying,
   dayPhase,
   dayLog,
-  onTogglePrayerLog,
   onOpenTracker,
+  onOpenWuduGuide,
   onStepDate,
   onResetToday,
   onStopAdhan,
 }: PrayerTimesViewProps) {
-  const { t, formatDigits, formatDate, prayerName, hijriMonthName, skyConditionLabel } = useLanguage();
+  const { lang, t, formatDigits, formatDate, hijriMonthName, skyConditionLabel } = useLanguage();
+  const wuduCopy = WUDU_GUIDE_COPY[lang];
   const [focusedPrayer, setFocusedPrayer] = useState<PrayerKey | null>(null);
   const [liveSky, setLiveSky] = useState<SkyCondition | null>(null);
 
@@ -150,7 +152,7 @@ export function PrayerTimesView({
   const isFriday = schedule.isFriday;
 
   return (
-    <div className="max-w-3xl mx-auto flex flex-col items-center justify-between min-h-[calc(100vh-148px)] py-1 sm:py-2 gap-5">
+    <div className="max-w-3xl mx-auto flex flex-col items-center justify-between min-h-[calc(100dvh-188px-env(safe-area-inset-bottom))] md:min-h-[calc(100dvh-168px)] py-1 sm:py-2 gap-4 sm:gap-5">
       {/* Minimal Date Header */}
       <div className="flex flex-col items-center text-center">
         <div className="inline-flex items-center gap-2 sm:gap-3">
@@ -218,70 +220,8 @@ export function PrayerTimesView({
         />
       </section>
 
-      {/* Single Frosted Glass Quick-Log Dock (No duplicated Adhan preview button) */}
-      <div className="w-full max-w-xl flex flex-col items-center gap-2.5">
-        <div className="w-full ios-glass rounded-2xl px-2 sm:px-3 py-1.5 flex items-center gap-1">
-          <div className="flex-1 grid grid-cols-5 gap-1">
-            {TRACKED_PRAYERS.map((key) => {
-              const status = dayLog[key] ?? null;
-              const label = prayerName(key, isFriday);
-
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onTogglePrayerLog(dateKey, key, status ? null : 'on-time')}
-                  aria-label={
-                    status
-                      ? t.prayerView.loggedPrayerAria(label)
-                      : t.prayerView.logPrayerAria(label)
-                  }
-                  className="flex flex-col items-center justify-center gap-1.5 min-h-[54px] py-1.5 px-1 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.07] transition-colors"
-                >
-                  <span
-                    className={`w-7 h-7 rounded-full flex items-center justify-center border-2 transition-colors ${
-                      status === 'on-time'
-                        ? 'bg-[#0B5244] dark:bg-[#47C284] border-transparent text-white dark:text-[#07110D]'
-                        : status === 'jamaah'
-                          ? 'bg-[#8F5E14] dark:bg-[#E6B65C] border-transparent text-white dark:text-[#0B0905]'
-                          : status === 'late'
-                            ? 'bg-[#5B6B64] dark:bg-[#7A9188] border-transparent text-white dark:text-[#07110D]'
-                            : 'border-[#B9C5C0] dark:border-[#3A524A] text-transparent'
-                    }`}
-                  >
-                    {status === 'jamaah' ? (
-                      <CheckCheck className="w-3.5 h-3.5" strokeWidth={2.4} aria-hidden="true" />
-                    ) : status === 'late' ? (
-                      <Clock3 className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
-                    ) : (
-                      <Check className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden="true" />
-                    )}
-                  </span>
-                  <span
-                    className={`text-[11px] sm:text-xs font-semibold truncate max-w-full ${
-                      status
-                        ? 'text-[#0B5244] dark:text-[#47C284]'
-                        : key === 'dhuhr' && isFriday
-                          ? 'text-[#8F5E14] dark:text-[#E6B65C]'
-                          : 'text-[#4B5B54] dark:text-[#9AA8A1]'
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenTracker}
-            aria-label={t.prayerView.loggedCountOf5(loggedCount)}
-            className="shrink-0 ps-2 pe-2.5 min-h-[44px] border-s border-black/[0.07] dark:border-white/[0.1] font-mono tabular-nums text-xs font-bold text-[#0B5244] dark:text-[#47C284] hover:opacity-80 transition-opacity"
-          >
-            {formatDigits(`${loggedCount}/5`)}
-          </button>
-        </div>
+      {/* Bottom Controls: Optional Adhan Stop + Symmetric Bottom-Corner Action Badges */}
+      <div className="w-full flex flex-col items-center gap-3">
 
         {isAdhanPlaying && (
           <button
@@ -294,6 +234,42 @@ export function PrayerTimesView({
             <span>{t.common.stopAdhan}</span>
           </button>
         )}
+
+        {/* Symmetric Bottom-Left & Bottom-Right Corner Badges */}
+        <div
+          data-prayer-corner-bar
+          className="w-full flex items-center justify-between gap-3 pt-0.5"
+        >
+          <button
+            type="button"
+            onClick={onOpenWuduGuide}
+            aria-label={wuduCopy.cardTitle}
+            data-prayer-corner-badge="wudu-guide"
+            className="ios-glass inline-flex items-center justify-center gap-1.5 h-10 min-h-[40px] px-3.5 rounded-full whitespace-nowrap shrink-0 text-xs font-semibold tracking-tight text-[#111916] dark:text-[#F2F6F4] hover:border-[#0B5244]/30 dark:hover:border-[#47C284]/35 active:scale-[0.98] transition-all"
+          >
+            <Droplet
+              className="w-3.5 h-3.5 text-[#0B5244] dark:text-[#47C284] shrink-0"
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
+            <span>{wuduCopy.badgeLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenTracker}
+            aria-label={`${t.prayerView.prayerTrackingBadge} · ${t.prayerView.loggedCountOf5(loggedCount)}`}
+            data-prayer-corner-badge="prayer-tracking"
+            className="ios-glass inline-flex items-center justify-center gap-1.5 h-10 min-h-[40px] px-3.5 rounded-full whitespace-nowrap shrink-0 text-xs font-semibold tracking-tight text-[#111916] dark:text-[#F2F6F4] hover:border-[#0B5244]/30 dark:hover:border-[#47C284]/35 active:scale-[0.98] transition-all"
+          >
+            <CheckCircle2
+              className="w-3.5 h-3.5 text-[#0B5244] dark:text-[#47C284] shrink-0"
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
+            <span>{t.prayerView.prayerTrackingBadge}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

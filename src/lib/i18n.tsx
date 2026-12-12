@@ -91,6 +91,7 @@ export interface Translations {
     daysShort: string;
   };
   prayerView: {
+    prayerTrackingBadge: string;
     loggedCountOf5: (n: number) => string;
     logPrayerAria: (name: string) => string;
     loggedPrayerAria: (name: string) => string;
@@ -296,6 +297,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       daysShort: 'd',
     },
     prayerView: {
+      prayerTrackingBadge: 'Prayer Tracking',
       loggedCountOf5: (n) => `${n}/5 logged`,
       logPrayerAria: (name) => `Log ${name} prayer`,
       loggedPrayerAria: (name) => `${name} logged. Tap to clear.`,
@@ -499,6 +501,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       daysShort: 'দিন',
     },
     prayerView: {
+      prayerTrackingBadge: 'নামাজ ট্র্যাকিং',
       loggedCountOf5: (n) => `${toBn(n)}/৫ ওয়াক্ত আদায়`,
       logPrayerAria: (name) => `${name} নামাজ নথিভুক্ত করুন`,
       loggedPrayerAria: (name) => `${name} নথিভুক্ত হয়েছে। মুছতে ট্যাপ করুন।`,
@@ -702,6 +705,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       daysShort: 'يوم',
     },
     prayerView: {
+      prayerTrackingBadge: 'متابعة الصلاة',
       loggedCountOf5: (n) => `${toAr(n)}/٥ مسجّلة`,
       logPrayerAria: (name) => `تسجيل صلاة ${name}`,
       loggedPrayerAria: (name) => `تم تسجيل ${name}. اضغط للإلغاء.`,
